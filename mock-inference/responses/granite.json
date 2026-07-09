@@ -1,0 +1,7 @@
+[
+  "Based on enterprise best practices, I recommend a microservices architecture with clear domain boundaries. This approach provides better scalability and independent deployment capabilities.",
+  "The analysis shows three key findings: (1) resource utilization is at 73%, (2) latency P95 is within SLO at 180ms, and (3) the current scaling policy handles peak load effectively.",
+  "To implement this, configure the deployment with readiness and liveness probes, set resource requests and limits appropriately, and enable horizontal pod autoscaling based on custom metrics.",
+  "The recommended configuration uses a rolling update strategy with maxSurge of 25% and maxUnavailable of 0 to ensure zero-downtime deployments across all replicas.",
+  "System health metrics indicate nominal operation. CPU utilization averaging 42%, memory at 67% of allocated limits, and network throughput within expected parameters for the current workload profile."
+]

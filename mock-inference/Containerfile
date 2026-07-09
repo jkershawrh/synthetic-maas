@@ -1,0 +1,26 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY mock_server.py .
+COPY responses/ /app/responses/
+
+EXPOSE 8081 9090
+
+ENV MODEL_NAME="granite-3-2-8b-instruct" \
+    API_PORT="8081" \
+    METRICS_PORT="9090" \
+    TTFT_MEAN_MS="200" \
+    TTFT_HIT_MS="50" \
+    ITL_MEAN_MS="30" \
+    CACHE_WINDOW="100"
+
+USER 65534
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')" || exit 1
+
+CMD ["python", "mock_server.py"]

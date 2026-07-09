@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-vllm-llama-scout
+  namespace: synthetic-maas
+  labels:
+    app: mock-inference
+    model: llama-scout-17b
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-inference
+      model: llama-scout-17b
+  template:
+    metadata:
+      labels:
+        app: mock-inference
+        model: llama-scout-17b
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: mock
+          image: quay.io/synthetic-maas/mock-inference:latest
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: MODEL_NAME
+              value: llama-scout-17b
+            - name: TTFT_MEAN_MS
+              value: "300"
+            - name: TTFT_HIT_MS
+              value: "80"
+            - name: ITL_MEAN_MS
+              value: "40"
+          ports:
+            - containerPort: 8081
+              name: api
+            - containerPort: 9090
+              name: metrics
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-vllm-llama-scout
+  namespace: synthetic-maas
+  labels:
+    app: mock-inference
+    model: llama-scout-17b
+spec:
+  selector:
+    app: mock-inference
+    model: llama-scout-17b
+  ports:
+    - name: api
+      port: 8081
+      targetPort: 8081
+    - name: metrics
+      port: 9090
+      targetPort: 9090

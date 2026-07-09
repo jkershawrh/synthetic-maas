@@ -1,0 +1,16 @@
+FROM ghcr.io/berriai/litellm:main-latest
+
+LABEL name="synthetic-maas-litellm-proxy" \
+      description="LiteLLM gateway with RAC MaaS model catalog"
+
+COPY configs/ /etc/litellm/configs/
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENV INFERENCE_MODE=mock \
+    LITELLM_MASTER_KEY=sk-synthetic-maas-demo \
+    LITELLM_PORT=4000
+
+EXPOSE 4000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

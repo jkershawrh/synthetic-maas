@@ -1,0 +1,122 @@
+services:
+  mock-granite-8b:
+    build:
+      context: ../mock-inference
+      dockerfile: Containerfile
+    container_name: mock-vllm-granite-8b
+    environment:
+      MODEL_NAME: granite-3-2-8b-instruct
+      TTFT_MEAN_MS: "200"
+      TTFT_HIT_MS: "50"
+      ITL_MEAN_MS: "30"
+    ports:
+      - "8081:8081"
+      - "9091:9090"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - maas
+
+  mock-granite-tiny:
+    build:
+      context: ../mock-inference
+      dockerfile: Containerfile
+    container_name: mock-vllm-granite-tiny
+    environment:
+      MODEL_NAME: granite-4-0-h-tiny
+      TTFT_MEAN_MS: "50"
+      TTFT_HIT_MS: "15"
+      ITL_MEAN_MS: "10"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - maas
+
+  mock-llama-scout:
+    build:
+      context: ../mock-inference
+      dockerfile: Containerfile
+    container_name: mock-vllm-llama-scout
+    environment:
+      MODEL_NAME: llama-scout-17b
+      TTFT_MEAN_MS: "300"
+      TTFT_HIT_MS: "80"
+      ITL_MEAN_MS: "40"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - maas
+
+  mock-guard:
+    build:
+      context: ../mock-inference
+      dockerfile: Containerfile
+    container_name: mock-vllm-guard
+    environment:
+      MODEL_NAME: Llama-Guard-3-1B
+      TTFT_MEAN_MS: "30"
+      TTFT_HIT_MS: "10"
+      ITL_MEAN_MS: "5"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - maas
+
+  mock-embeddings:
+    build:
+      context: ../mock-inference
+      dockerfile: Containerfile
+    container_name: mock-vllm-embeddings
+    environment:
+      MODEL_NAME: nomic-embed-text-v1-5
+      TTFT_MEAN_MS: "20"
+      TTFT_HIT_MS: "10"
+      ITL_MEAN_MS: "5"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - maas
+
+  litellm:
+    build:
+      context: ../litellm-proxy
+      dockerfile: Containerfile
+    container_name: synthetic-maas-litellm
+    ports:
+      - "4000:4000"
+    environment:
+      INFERENCE_MODE: mock
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-synthetic-maas-demo}
+    depends_on:
+      mock-granite-8b:
+        condition: service_healthy
+      mock-granite-tiny:
+        condition: service_healthy
+      mock-llama-scout:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:4000/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - maas
+
+networks:
+  maas:

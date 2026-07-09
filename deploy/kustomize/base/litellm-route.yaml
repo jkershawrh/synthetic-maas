@@ -1,0 +1,16 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: synthetic-maas
+  namespace: synthetic-maas
+  labels:
+    app: litellm
+spec:
+  to:
+    kind: Service
+    name: litellm
+  port:
+    targetPort: 4000
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

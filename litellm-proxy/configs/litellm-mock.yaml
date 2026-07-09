@@ -1,0 +1,124 @@
+# Synthetic MaaS — LiteLLM Config (Mock Mode)
+# All 19 RAC MaaS model names route to local mock-inference pods.
+# No real inference. No external API keys needed.
+
+model_list:
+  # --- Self-hosted models (on RAC MaaS: Gaudi GPUs) ---
+  - model_name: granite-3-2-8b-instruct
+    litellm_params:
+      model: openai/granite-3-2-8b-instruct
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: granite-4-0-h-tiny
+    litellm_params:
+      model: openai/granite-4-0-h-tiny
+      api_base: http://mock-vllm-granite-tiny:8081/v1
+      api_key: mock-key
+
+  - model_name: llama-scout-17b
+    litellm_params:
+      model: openai/llama-scout-17b
+      api_base: http://mock-vllm-llama-scout:8081/v1
+      api_key: mock-key
+
+  - model_name: deepseek-r1-distill-qwen-14b
+    litellm_params:
+      model: openai/deepseek-r1-distill-qwen-14b
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: microsoft-phi-4
+    litellm_params:
+      model: openai/microsoft-phi-4
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: qwen3-14b
+    litellm_params:
+      model: openai/qwen3-14b
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: codellama-7b-instruct
+    litellm_params:
+      model: openai/codellama-7b-instruct
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: Llama-Guard-3-1B
+    litellm_params:
+      model: openai/Llama-Guard-3-1B
+      api_base: http://mock-vllm-guard:8081/v1
+      api_key: mock-key
+
+  - model_name: nomic-embed-text-v1-5
+    litellm_params:
+      model: openai/nomic-embed-text-v1-5
+      api_base: http://mock-vllm-embeddings:8081/v1
+      api_key: mock-key
+
+  - model_name: granite-docling-258m
+    litellm_params:
+      model: openai/granite-docling-258m
+      api_base: http://mock-vllm-granite-tiny:8081/v1
+      api_key: mock-key
+
+  # --- External models (on RAC MaaS: Vertex AI passthrough) ---
+  - model_name: claude-sonnet-4-6
+    litellm_params:
+      model: openai/claude-sonnet-4-6
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: claude-opus-4-6
+    litellm_params:
+      model: openai/claude-opus-4-6
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: claude-sonnet-4-5
+    litellm_params:
+      model: openai/claude-sonnet-4-5
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: claude-3-5-haiku
+    litellm_params:
+      model: openai/claude-3-5-haiku
+      api_base: http://mock-vllm-granite-tiny:8081/v1
+      api_key: mock-key
+
+  - model_name: gemini-2.5-pro
+    litellm_params:
+      model: openai/gemini-2.5-pro
+      api_base: http://mock-vllm-granite-8b:8081/v1
+      api_key: mock-key
+
+  - model_name: minimax-m2
+    litellm_params:
+      model: openai/minimax-m2
+      api_base: http://mock-vllm-granite-tiny:8081/v1
+      api_key: mock-key
+
+  - model_name: qwen3-235b
+    litellm_params:
+      model: openai/qwen3-235b
+      api_base: http://mock-vllm-llama-scout:8081/v1
+      api_key: mock-key
+
+  - model_name: gpt-oss-120b
+    litellm_params:
+      model: openai/gpt-oss-120b
+      api_base: http://mock-vllm-llama-scout:8081/v1
+      api_key: mock-key
+
+  - model_name: gpt-oss-20b
+    litellm_params:
+      model: openai/gpt-oss-20b
+      api_base: http://mock-vllm-granite-tiny:8081/v1
+      api_key: mock-key
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  drop_params: true
